@@ -403,7 +403,9 @@ summary:hover{color:var(--orange)}
 /* =========================================================
    線上報名表單
    ========================================================= */
-.apply-lead{color:#fff;opacity:.9;font-size:17px;max-width:760px;margin:-10px 0 26px}
+.apply-lead{color:#fff;opacity:.9;font-size:17px;max-width:900px;margin:-10px 0 26px}
+.nw{white-space:nowrap}
+@media (max-width:900px){.br-lg{display:none}}
 .apply-lead b{color:var(--yellow)}
 .flow{list-style:none;display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:26px}
 .flow li{display:flex;gap:12px;align-items:center;color:#fff;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.15);border-radius:12px;padding:12px 16px;font-weight:700;font-size:15px;line-height:1.4}

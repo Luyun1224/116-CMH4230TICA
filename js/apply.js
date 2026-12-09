@@ -379,10 +379,15 @@
         <tr><th>初步審核結果</th><td>□ 同意受理，列入評審案件。<br>□ 待補件，補件項目：＿＿＿＿＿＿＿＿＿＿＿＿＿＿<br>□ 不同意受理，原因：＿＿＿＿＿＿＿＿＿＿＿＿＿＿</td></tr>
       </table>
       <p class="ps-note">本表由線上報名系統依填寫內容自動產生，免親筆簽名。列印時可選擇「另存為 PDF」留存。</p>`;
+    // 「另存為 PDF」時的預設檔名：116年度臨床創新教學競賽－單位－作者－報名編號
+    const fname=['116年度臨床創新教學競賽',d.unit,d.author,id||'預覽'].filter(Boolean).join('－').replace(/[\\/:*?"<>|]+/g,'_');
+    if(!pageTitle) pageTitle=document.title;
+    document.title=fname;
     document.body.classList.add('printing');
     setTimeout(()=>{window.print()},60);
   }
-  window.addEventListener('afterprint',()=>document.body.classList.remove('printing'));
+  let pageTitle=null;
+  window.addEventListener('afterprint',()=>{document.body.classList.remove('printing');if(pageTitle){document.title=pageTitle;pageTitle=null}});
   $('#printBtn').addEventListener('click',()=>printForm());
 
   /* ---------- 上傳視窗 ---------- */
