@@ -22,6 +22,7 @@
     maxVideoMinutes: 10,
     maxVideoMB: 2048,
     bigVideoMB: 500,      // 超過此大小時，提醒先壓縮影片
+    slowUploadMinutes: 10, // 預估上傳超過此分鐘數時，建議改用雲端連結繳交
     // 下載檔案（也可換成雲端硬碟的分享連結）
     brochureUrl: "files/116-clinical-teaching-innovation-brochure.docx",
     posterUrl: "assets/poster.webp",
@@ -658,6 +659,32 @@ textarea.other-in{max-width:none}
 .up-speed{font-size:13px;color:var(--teal);margin-top:4px;min-height:1.4em}
 .up-mode{font-size:13px;color:#8A4A12;background:#FFF4E5;border-radius:10px;padding:8px 12px;margin-top:10px}
 .up-mode.ok{color:#2E6B4A;background:#EAF5EE}
+.vmode{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;background:#F1EADB;border-radius:14px;margin-bottom:6px}
+.vmode label{position:relative;z-index:1;cursor:pointer}
+.vmode input{position:absolute;opacity:0;pointer-events:none}
+.vmode span{display:flex;flex-direction:column;align-items:center;text-align:center;padding:10px 12px;border-radius:11px;transition:color .35s}
+.vmode b{font-size:15.5px;color:var(--navy);transition:color .35s}
+.vmode small{font-size:12.5px;color:var(--muted);transition:color .35s}
+.vmode input:checked + span b{color:#fff}.vmode input:checked + span small{color:rgba(255,255,255,.85)}
+.vmode input:focus-visible + span{outline:3px solid rgba(47,125,137,.35);outline-offset:-3px}
+.vmode-pill{position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 6px);border-radius:11px;background:var(--teal);box-shadow:0 8px 18px -10px rgba(30,90,105,.9);transition:transform .5s var(--spring)}
+.vmode.is-link .vmode-pill{transform:translateX(calc(100% + 4px))}
+.vpanel{animation:rowIn .45s var(--ease) both}
+.link-steps{background:#EEF4F5;border-radius:14px;padding:14px 18px;margin:6px 0 14px;font-size:14.5px}
+.link-steps>b{color:var(--teal)}
+.link-steps ol{margin:4px 0 0 1.3em;display:grid;gap:3px}
+.grid-link{display:grid;grid-template-columns:1fr 160px;gap:14px 18px}
+.grid-link .field{margin-bottom:14px}
+@media (max-width:640px){.grid-link{grid-template-columns:1fr}}
+.eta{margin-top:10px;border-radius:14px;padding:12px 16px;font-size:14.5px;background:#EAF5EE;color:#24543A;animation:rowIn .45s var(--ease) both}
+.eta b{font-size:16px}
+.eta.slow{background:#FFF1E6;color:#7A3E0E}
+.eta.wait{background:#F4EFE4;color:var(--muted)}
+.eta small{display:block;font-size:12.5px;opacity:.85;margin-top:2px}
+.eta .eta-sw{margin-top:8px;border:0;border-radius:999px;background:var(--orange);color:#fff;font-family:inherit;font-weight:700;font-size:14px;padding:7px 16px;cursor:pointer;transition:transform .3s var(--ease),box-shadow .3s}
+.eta .eta-sw:hover{transform:translateY(-1px);box-shadow:0 8px 16px -8px rgba(224,102,28,.8)}
+.eta .dots::after{content:"";animation:dots 1.2s steps(4) infinite}
+@keyframes dots{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
 .fmeta .big-tip{display:inline-block;margin-top:4px;color:#8A4A12;background:#FFF4E5;border-radius:8px;padding:4px 10px;line-height:1.5}
 .up-list{list-style:none;display:grid;gap:10px;margin-top:18px}
 .up-list li{display:grid;grid-template-columns:1fr auto;gap:4px 12px;font-size:14px;align-items:center}
@@ -1172,13 +1199,44 @@ div.dl:hover{transform:none}
               <p class="tip">教學照片、學員回饋、評量結果等佐證資料，請以附件方式併入作品說明書。</p>
             </div>
             <div class="field wide">
-              <span class="lb">教學影片 <i class="req">*</i></span>
-              <div class="drop big" data-kind="video" tabindex="0" role="button" aria-label="上傳教學影片">
-                <input type="file" accept="video/*,.mp4,.mov,.m4v,.avi,.wmv,.mkv,.webm" hidden>
-                <span class="d-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="m16 10 6-3v10l-6-3"/></svg></span>
-                <span class="d-t">點擊或拖曳影片到這裡</span><span class="d-h" id="videoHint">MP4／MOV 等格式・片長 10 分鐘以內</span>
+              <span class="lb">教學影片 <i class="req">*</i> <span class="opt">擇一方式繳交</span></span>
+              <div class="vmode" role="radiogroup" aria-label="影片繳交方式">
+                <label><input type="radio" name="videoMode" value="file" checked><span><b>上傳影片檔</b><small>直接從電腦上傳</small></span></label>
+                <label><input type="radio" name="videoMode" value="link"><span><b>提供雲端連結</b><small>影片已在雲端硬碟，免等待上傳</small></span></label>
+                <i class="vmode-pill" aria-hidden="true"></i>
               </div>
-              <ul class="flist" data-list="video"></ul>
+              <div class="vpanel" data-vmode="file">
+                <div class="drop big" data-kind="video" tabindex="0" role="button" aria-label="上傳教學影片">
+                  <input type="file" accept="video/*,.mp4,.mov,.m4v,.avi,.wmv,.mkv,.webm" hidden>
+                  <span class="d-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="m16 10 6-3v10l-6-3"/></svg></span>
+                  <span class="d-t">點擊或拖曳影片到這裡</span><span class="d-h" id="videoHint">MP4／MOV 等格式・片長 10 分鐘以內</span>
+                </div>
+                <ul class="flist" data-list="video"></ul>
+                <div class="eta" id="eta" hidden aria-live="polite"></div>
+              </div>
+              <div class="vpanel" data-vmode="link" hidden>
+                <div class="link-steps">
+                  <b>操作方式</b>
+                  <ol>
+                    <li>將影片上傳到您自己的雲端硬碟（建議 Google 雲端硬碟；OneDrive、Dropbox 也可以）。</li>
+                    <li>在影片上按右鍵 →「共用」→ 一般存取權改為<b>「知道連結的任何人」</b>可檢視。</li>
+                    <li>複製連結貼到下方。Google 雲端硬碟的連結，系統會自動把影片複製一份給主辦單位。</li>
+                  </ol>
+                </div>
+                <div class="grid-link">
+                  <div class="field">
+                    <label class="lb" for="f-vlink">影片下載連結 <i class="req">*</i></label>
+                    <input class="inp" id="f-vlink" name="videoLink" type="url" inputmode="url" placeholder="https://drive.google.com/file/d/…" maxlength="1000">
+                  </div>
+                  <div class="field">
+                    <label class="lb" for="f-vdur">影片長度 <i class="req">*</i> <span class="opt">分:秒</span></label>
+                    <input class="inp" id="f-vdur" name="videoLen" placeholder="例如 8:30" maxlength="5" inputmode="numeric">
+                  </div>
+                </div>
+                <div class="field checks">
+                  <label class="check"><input type="checkbox" name="linkConfirm"><span>我已將連結設為「知道連結的任何人」皆可檢視，並會保留檔案至競賽結束。</span></label>
+                </div>
+              </div>
             </div>
           </div>
         </fieldset>
@@ -1295,6 +1353,7 @@ div.dl:hover{transform:none}
       <details class="reveal"><summary>報名表要另外列印、簽名嗎？</summary><div class="ans"><p>不用。報名表由系統依您線上填寫的內容自動產生，送出後會存入主辦單位雲端硬碟，並以 E-mail 寄給您留存；完成頁也可以直接下載或列印。</p></div></details>
       <details class="reveal"><summary>實際應用佐證資料要放在哪裡？</summary><div class="ans"><p>請將教學照片、學員回饋、評量結果等佐證資料，以附件方式併入作品說明書一起上傳（PDF 或 Word，50MB 以內）。</p></div></details>
       <details class="reveal"><summary>影片檔案很大，上傳有限制嗎？</summary><div class="ans"><p>影片須在 10 分鐘以內，檔案 2GB 以內。建議先用免費軟體 HandBrake 壓縮成 1080p 或 720p 的 MP4，通常可縮小到 500MB 以內，上傳快很多。上傳大檔案時請保持網路連線、不要關閉頁面；若中途斷線，按「重新嘗試」會從中斷處繼續。</p></div></details>
+      <details class="reveal"><summary>影片已經放在雲端硬碟，可以不用再上傳嗎？</summary><div class="ans"><p>可以。在報名表第 3 步「教學影片」選擇「提供雲端連結」，貼上影片的分享連結並填寫片長即可，送出時不需等待影片上傳。請將共用權限設為「知道連結的任何人」可檢視，並保留檔案至競賽結束；若是 Google 雲端硬碟連結，系統會自動複製一份給主辦單位。選好影片檔時，網頁也會先測網速並顯示預估上傳時間，供您決定要用哪種方式。</p></div></details>
       <details class="reveal"><summary>送出後還可以修改或補件嗎？</summary><div class="ans"><p>可以。請來信 B20401@chimei.org.tw 或洽分機 57425，並註明您的報名編號。</p></div></details>
       <details class="reveal"><summary>作品內容有病人影像或資料，該怎麼處理？</summary><div class="ans"><p>涉及個人資料、病人影像或臨床資料者，須去識別化並取得必要授權。使用生成式 AI 者，請於說明書中說明使用範圍及人工查核方式。</p></div></details>
     </div>
@@ -1563,7 +1622,7 @@ div.dl:hover{transform:none}
         files[kind].push(f);
       }else{
         files[kind]=f;
-        if(kind==='video') probeVideo(f);
+        if(kind==='video'){ probeVideo(f); measureSpeed() }
       }
     }
     renderFiles(kind);
@@ -1601,6 +1660,73 @@ div.dl:hover{transform:none}
     });
     dz.classList.toggle('has',arr.length>0&&!LIMITS[kind].multi);
     if(!LIMITS[kind].multi) dz.querySelector('.d-t').textContent=arr.length?'更換檔案':(kind==='video'?'點擊或拖曳影片到這裡':'點擊或拖曳檔案到這裡');
+    renderEta();
+  }
+
+  /* ---------- 影片繳交方式：上傳檔案／雲端連結 ---------- */
+  const vmode=()=>radio('videoMode')||'file';
+  function applyVmode(){
+    const m=vmode();
+    form.querySelectorAll('.vpanel').forEach(p=>p.hidden=p.dataset.vmode!==m);
+    form.querySelector('.vmode').classList.toggle('is-link',m==='link');
+    clearErr(form.querySelector('.drop[data-kind=video]').closest('.field'));
+    renderEta();
+  }
+  function setVmode(m,focus){
+    form.querySelector(`[name=videoMode][value=${m}]`).checked=true; applyVmode(); saveDraft();
+    if(focus&&m==='link') setTimeout(()=>{E.videoLink.focus();E.videoLink.closest('.field').scrollIntoView({behavior:'smooth',block:'center'})},80);
+  }
+  form.querySelectorAll('[name=videoMode]').forEach(r=>r.addEventListener('change',applyVmode));
+  const parseLen=s=>{const m=/^(\d{1,2})[:：](\d{2})$/.exec(String(s||'').trim());return m&&+m[2]<60?(+m[1])*60+(+m[2]):null};
+
+  /* ---------- 網速測試與預估上傳時間 ---------- */
+  let speed=null, speedP=null;
+  const fmtEta=sec=>{if(sec<60)return '不到 1 分鐘';const m=Math.ceil(sec/60);if(m<60)return `約 ${m} 分鐘`;const h=Math.floor(m/60),r=m%60;return `約 ${h} 小時${r?` ${r} 分鐘`:''}`};
+  function directProbe(url){   // 實際傳 8MB 到雲端硬碟（不會完成、不留下檔案），量測上傳速度
+    return new Promise((res,rej)=>{
+      const N=8*MB, x=new XMLHttpRequest(); let t0=0, last=0, lastT=0;
+      x.open('PUT',url); x.setRequestHeader('Content-Range',`bytes 0-${N-1}/${1024*MB}`);
+      x.upload.onprogress=e=>{last=e.loaded;lastT=performance.now()};
+      const timer=setTimeout(()=>x.abort(),9000);
+      x.onload=()=>{clearTimeout(timer); x.status===308||x.status<300 ? res(N/((performance.now()-t0)/1000)) : rej(new Error('HTTP '+x.status))};
+      x.onerror=()=>{clearTimeout(timer); rej(Object.assign(new Error('direct blocked'),{network:true}))};
+      x.onabort=()=>{ last>0&&lastT>t0 ? res(last/((lastT-t0)/1000)) : rej(Object.assign(new Error('no progress'),{network:true})) };
+      t0=performance.now(); x.send(new Blob([new Uint8Array(N)]));
+    });
+  }
+  function measureSpeed(){
+    if(speedP) return speedP;
+    speed=null;
+    speedP=(async()=>{
+      if(DEMO) return {bps:2.5*MB,mode:'guess'};
+      try{
+        const {uploadUrl}=await api('speedTest',{origin:location.origin});
+        try{ return {bps:await directProbe(uploadUrl),mode:'direct'} }
+        catch(e){
+          if(!e.network) throw e;
+          const data=await toB64(new Blob([new Uint8Array(4*MB)])), t0=performance.now();
+          await api('speedRelay',{uploadUrl,data});
+          return {bps:4*MB/((performance.now()-t0)/1000),mode:'relay'};
+        }
+      }catch(e){ return {bps:2.5*MB,mode:'guess'} }
+    })();
+    speedP.then(r=>{speed=r; if(r.mode==='guess'&&!DEMO) speedP=null; renderEta()});
+    return speedP;
+  }
+  function etaSec(){ if(!speed||!files.video) return null; return (files.video.size+(files.proposal?files.proposal.size:0))/speed.bps+5 }
+  function renderEta(){
+    const el=$('#eta'); if(!el) return;
+    if(!files.video||vmode()!=='file'){el.hidden=true;return}
+    el.hidden=false;
+    if(!speed){el.className='eta wait';el.innerHTML='<b>正在測試您的網路上傳速度<span class="dots"></span></b><small>約需 10 秒，用來粗估影片需要上傳多久</small>';return}
+    const sec=etaSec(), slow=sec>CONFIG.slowUploadMinutes*60;
+    const how=speed.mode==='direct'?`依您目前的網路上傳速度（約 ${fmtSize(speed.bps)}/秒）估算`
+      :speed.mode==='relay'?`您的瀏覽器需經伺服器轉傳（約 ${fmtSize(speed.bps)}/秒），速度較慢`
+      :DEMO?'預覽模式，以一般網路速度粗估':'暫時無法測速，以一般網路速度粗估';
+    el.className='eta'+(slow?' slow':'');
+    el.innerHTML=`⏱ 預估上傳時間：<b>${fmtEta(sec)}</b><small>${how}；實際時間依送出當下的網路狀況而定。</small>`+
+      (slow?`<div style="margin-top:8px">需要等待較久。如果影片已經放在雲端硬碟，可以改提供下載連結，送出時就不必等影片上傳。</div><button type="button" class="eta-sw">改用雲端連結繳交</button>`:'');
+    const sw=el.querySelector('.eta-sw'); if(sw) sw.addEventListener('click',()=>setVmode('link',true));
   }
   form.querySelectorAll('.drop').forEach(dz=>{
     const input=dz.querySelector('input[type=file]'), kind=dz.dataset.kind;
@@ -1626,6 +1752,7 @@ div.dl:hover{transform:none}
       types:checked('types'),typeOther:checked('types').includes('其他')?val('typeOther'):'',
       abstract:val('abstract'),periodStart:val('periodStart'),periodEnd:val('periodEnd'),learners:val('learners'),
       implStatus:radio('implStatus'),aiUse:radio('aiUse'),
+      videoMode:vmode(),videoLink:vmode()==='link'?val('videoLink'):'',videoLen:vmode()==='link'?val('videoLen'):'',
       signature:val('signature'),
       agreements:{consent:E.agreeConsent.checked,noDuplicate:E.agreeNoDuplicate.checked,privacy:E.agreePrivacy.checked}
     };
@@ -1657,8 +1784,19 @@ div.dl:hover{transform:none}
       if(!radio('aiUse')) bad(form.querySelector('[name=aiUse]'),'請選擇是否使用生成式 AI');
     }
     if(n===3){
-      ['proposal','video'].forEach(k=>{if(!files[k]) bad(form.querySelector(`.drop[data-kind=${k}]`),`請上傳${LIMITS[k].label}`)});
-      if(files.video&&videoDur&&videoDur>CONFIG.maxVideoMinutes*60) bad(form.querySelector('.drop[data-kind=video]'),`影片長度 ${fmtDur(videoDur)}，超過 ${CONFIG.maxVideoMinutes} 分鐘上限`);
+      if(!files.proposal) bad(form.querySelector('.drop[data-kind=proposal]'),'請上傳作品說明書');
+      if(vmode()==='file'){
+        if(!files.video) bad(form.querySelector('.drop[data-kind=video]'),'請上傳教學影片，或改選「提供雲端連結」');
+        else if(videoDur&&videoDur>CONFIG.maxVideoMinutes*60) bad(form.querySelector('.drop[data-kind=video]'),`影片長度 ${fmtDur(videoDur)}，超過 ${CONFIG.maxVideoMinutes} 分鐘上限`);
+      }else{
+        const u=val('videoLink'), len=parseLen(val('videoLen'));
+        if(!u) bad(E.videoLink,'請貼上影片的下載連結');
+        else if(!/^https?:\/\/[^\s/]+\.[^\s]+$/.test(u)) bad(E.videoLink,'連結格式不正確，請貼上以 https:// 開頭的完整網址');
+        if(!val('videoLen')) bad(E.videoLen,'請填寫影片長度');
+        else if(len===null) bad(E.videoLen,'請用「分:秒」格式，例如 8:30');
+        else if(len<1||len>CONFIG.maxVideoMinutes*60) bad(E.videoLen,`影片長度須在 ${CONFIG.maxVideoMinutes} 分鐘以內`);
+        if(!E.linkConfirm.checked) bad(E.linkConfirm,'請確認連結的共用權限');
+      }
     }
     if(n===4){
       if(!E.agreeConsent.checked||!E.agreeNoDuplicate.checked||!E.agreePrivacy.checked) bad(E.agreeConsent,'請勾選以上三項確認');
@@ -1705,7 +1843,9 @@ div.dl:hover{transform:none}
     $('#summary').innerHTML=
       block('基本資料',1,[['申請單位',esc(d.unit)],['作品名稱',esc(d.title)],['投稿作者／職稱',esc(d.author+'／'+d.authorTitle)],['聯絡電話／E-mail',esc(d.phone+'／'+d.email)],['共同作者／單位',co]])+
       block('作品資訊',2,[['教學對象',esc(aud)],['作品類型',esc(typ)],['作品摘要',esc(d.abstract)],['實施期間',esc(`${roc(d.periodStart)} ～ ${roc(d.periodEnd)}`)],['學員／場次',esc(d.learners)],['實施狀態',esc(d.implStatus)],['生成式 AI',esc(d.aiUse)]])+
-      block('上傳檔案',3,[['作品說明書',fl('proposal')],['教學影片',fl('video')+(videoDur?`・片長 ${fmtDur(videoDur)}`:'')]]);
+      block('上傳檔案',3,[['作品說明書',fl('proposal')],['教學影片',d.videoMode==='link'
+        ? `雲端連結：<a href="${esc(d.videoLink)}" target="_blank" rel="noopener">${esc(d.videoLink)}</a>・片長 ${esc(d.videoLen)}<br><span class="tip">送出時不需等待影片上傳</span>`
+        : fl('video')+(videoDur?`・片長 ${fmtDur(videoDur)}`:'')+(etaSec()?`<br><span class="tip">預估上傳時間 ${fmtEta(etaSec())}</span>`:'')]]);
     $('#summary').querySelectorAll('.sum-edit').forEach(b=>b.addEventListener('click',()=>show(+b.dataset.go)));
   }
 
@@ -1724,12 +1864,12 @@ div.dl:hover{transform:none}
   function restoreDraft(){
     let d; try{d=JSON.parse(localStorage.getItem(DKEY)||'null')}catch(e){}
     if(!d||CLOSED) return;
-    ['unit','title','author','authorTitle','phone','email','audienceOther','typeOther','abstract','periodStart','periodEnd','learners'].forEach(k=>{if(d[k]!=null&&E[k])E[k].value=d[k]});
+    ['unit','title','author','authorTitle','phone','email','audienceOther','typeOther','abstract','periodStart','periodEnd','learners','videoLink','videoLen'].forEach(k=>{if(d[k]!=null&&E[k])E[k].value=d[k]});
     (d.audience||[]).forEach(v=>{const i=form.querySelector(`[name=audience][value="${CSS.escape(v)}"]`);if(i)i.checked=true});
     (d.types||[]).forEach(v=>{const i=form.querySelector(`[name=types][value="${CSS.escape(v)}"]`);if(i)i.checked=true});
-    ['implStatus','aiUse'].forEach(n=>{if(d[n]){const i=form.querySelector(`[name=${n}][value="${CSS.escape(d[n])}"]`);if(i)i.checked=true}});
+    ['implStatus','aiUse','videoMode'].forEach(n=>{if(d[n]){const i=form.querySelector(`[name=${n}][value="${CSS.escape(d[n])}"]`);if(i)i.checked=true}});
     (d.coauthors||[]).forEach(c=>addCo(c));
-    syncOthers(); updCount();
+    syncOthers(); updCount(); applyVmode();
     draftEl.innerHTML='已載入上次未送出的草稿・<button type="button" id="clearDraft">清除重填</button>';
     $('#clearDraft').addEventListener('click',()=>{if(confirm('確定要清除已填寫的內容嗎？'))resetForm()});
   }
@@ -1739,7 +1879,7 @@ div.dl:hover{transform:none}
     Object.keys(files).forEach(renderFiles);
     form.querySelectorAll('.field.invalid').forEach(clearErr);
     try{localStorage.removeItem(DKEY)}catch(e){}
-    syncOthers(); updCount(); draftEl.textContent=''; show(1);
+    syncOthers(); updCount(); applyVmode(); draftEl.textContent=''; show(1);
   }
   restoreDraft();
 
@@ -1765,7 +1905,7 @@ div.dl:hover{transform:none}
         <tr><th>作品類型（可複選）</th><td>${opt(['AI及數位科技教學','遊戲化與互動教學'],typ)}<br>${opt(['創新教材與教具','創新教學與評量方法'],typ)}<br>${B(typ.includes('其他'))} 其他：<u>${esc(d.typeOther)||'　　　　　　'}</u></td></tr>
         <tr><th>作品摘要（150字內）</th><td class="ps-abs">${esc(d.abstract)}</td></tr>
         <tr><th>實際應用情形</th><td>實施期間：<u>${esc(roc(d.periodStart))} ～ ${esc(roc(d.periodEnd))}</u>　學員／場次：<u>${esc(d.learners)}</u><br>${B(d.implStatus==='已正式實施')} 已正式實施　${B(d.implStatus==='已完成小規模試行')} 已完成小規模試行</td></tr>
-        <tr><th>繳交資料確認</th><td>■ 報名表（線上填寫）　■ 作品說明書（含實際應用佐證）<br>■ 教學影片（必繳）</td></tr>
+        <tr><th>繳交資料確認</th><td>■ 報名表（線上填寫）　■ 作品說明書（含實際應用佐證）<br>■ 教學影片（必繳${d.videoMode==='link'?'，以雲端連結繳交':''}）</td></tr>
       </table>
       <h2>同意書</h2>
       <p class="ps-consent">本人及共同作者確認作品及教學影片之原創性與相關授權，並同意本院於保留作者署名之前提下，將作品及影片用於非營利院內教學及成果交流；如需對外公開、投稿或另行利用，依相關規範及授權辦理。</p>
@@ -1887,7 +2027,7 @@ div.dl:hover{transform:none}
           run.finished[i]=true }
         run.id=run.id||('DEMO-'+String(Math.floor(Math.random()*900)+100));
       }else{
-        if(!run.id){ const r=await api('init',{data,videoDuration:videoDur,files:items.map(([k,f])=>({kind:k,name:f.name,size:f.size,type:f.type}))}); run.id=r.id; run.token=r.token }
+        if(!run.id){ const r=await api('init',{data,videoDuration:data.videoMode==='link'?parseLen(data.videoLen):videoDur,files:items.map(([k,f])=>({kind:k,name:f.name,size:f.size,type:f.type}))}); run.id=r.id; run.token=r.token }
         for(let i=0;i<items.length;i++){ if(run.finished[i]) continue;
           const [k,f]=items[i]; upList.children[i].querySelector('.pc').textContent='上傳中';
           await uploadOne(i,k,f,b=>{sent[i]=Math.min(b,f.size);setProgress(items,sent)});
@@ -1904,7 +2044,7 @@ div.dl:hover{transform:none}
     e.preventDefault(); if(CLOSED||busy) return;
     for(let i=1;i<=4;i++){ if(!validate(i)){ if(i!==step) show(i); return } }
     const data=collect();
-    const items=[['proposal',files.proposal],['video',files.video]];
+    const items=data.videoMode==='link'?[['proposal',files.proposal]]:[['proposal',files.proposal],['video',files.video]];
     run={data,items,id:null,token:null,mode:'direct',directOK:false,urls:[],started:[],finished:[]};
     openOverlay(items); execute();
   });
