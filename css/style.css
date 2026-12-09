@@ -45,7 +45,7 @@ img{max-width:100%;display:block}
 .brand-logo{height:48px;width:auto;flex:none;transition:transform .6s var(--spring)}
 .brand:hover .brand-logo{transform:rotate(-8deg) scale(1.08)}
 .nav ul{display:flex;gap:4px;list-style:none}
-.nav ul a{display:block;padding:8px 12px;border-radius:8px;text-decoration:none;font-weight:500;font-size:15px;color:var(--navy)}
+.nav ul a{display:block;white-space:nowrap;padding:8px 12px;border-radius:8px;text-decoration:none;font-weight:500;font-size:15px;color:var(--navy)}
 .nav ul a:hover{background:rgba(30,90,105,.09)}
 .nav .cta-sm{background:var(--orange);color:#fff;padding:8px 18px;border-radius:999px;text-decoration:none;font-weight:700;font-size:15px;white-space:nowrap}
 .nav .cta-sm:hover{background:#c9560f}
@@ -658,7 +658,7 @@ textarea.other-in{max-width:none}
 .poster-stage::after{content:"";position:absolute;left:-5%;top:12%;width:16px;height:34%;z-index:-1;background:var(--yellow);transform:skewY(-18deg);border-radius:4px;animation:up 1s var(--ease) .9s both}
 .poster-float{animation:bob 7s ease-in-out 2s infinite}
 .hero-poster{display:block;position:relative;padding:0;border:7px solid #fff;border-radius:14px;background:#fff;cursor:zoom-in;
-  aspect-ratio:1054/1492;overflow:hidden;box-shadow:0 34px 60px -26px rgba(18,56,72,.55),0 6px 14px -6px rgba(18,56,72,.25);
+  aspect-ratio:1122/1402;overflow:hidden;box-shadow:0 34px 60px -26px rgba(18,56,72,.55),0 6px 14px -6px rgba(18,56,72,.25);
   transform:rotate(-2.5deg);transition:transform .6s var(--spring),box-shadow .5s var(--ease);
   animation:posterIn 1.3s var(--spring) .25s both}
 .hero-poster img{display:block;width:100%;height:100%;object-fit:cover;border-radius:7px}
@@ -911,3 +911,4 @@ textarea.other-in{max-width:none}
   .dl-card{flex-direction:column;align-items:flex-start;padding:24px 22px}
   .dl-visual{width:120px;height:150px;margin-left:12px}
 }
+@media (min-width:1021px) and (max-width:1200px){.nav .wrap{gap:10px}.nav ul{gap:0}.nav ul a{padding:8px 8px;font-size:14px}.nav .cta-sm{padding:8px 14px;font-size:14px}}
