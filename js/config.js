@@ -13,6 +13,6 @@ const CONFIG = {
   maxVideoMB: 2048,
   bigVideoMB: 500,      // 超過此大小時，提醒先壓縮影片
   slowUploadMinutes: 10, // 預估上傳超過此分鐘數時，建議改用雲端連結繳交
-  posterUrl: "assets/poster.webp",
+  posterUrl: "assets/poster.jpg",
   email: "B20401@chimei.org.tw"
 };

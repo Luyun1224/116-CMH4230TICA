@@ -9,7 +9,8 @@
 
   // 海報放大檢視
   const pbox=document.getElementById('posterBox');
-  document.getElementById('posterOpen').addEventListener('click',()=>{pbox.showModal?pbox.showModal():pbox.setAttribute('open','')});
+  const openBox=()=>{pbox.showModal?pbox.showModal():pbox.setAttribute('open','')};
+  document.querySelectorAll('#posterOpen,.js-poster-open').forEach(b=>b.addEventListener('click',openBox));
   const closeBox=()=>{pbox.classList.add('closing');setTimeout(()=>{pbox.classList.remove('closing');pbox.close?pbox.close():pbox.removeAttribute('open')},220)};
   document.getElementById('posterClose').addEventListener('click',closeBox);
   pbox.addEventListener('click',e=>{if(e.target===pbox)closeBox()});
