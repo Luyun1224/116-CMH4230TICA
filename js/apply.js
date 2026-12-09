@@ -354,7 +354,7 @@
     const t=when||new Date();
     const names=[d.author,...d.coauthors.map(c=>c.name)].filter(Boolean).map(esc).join('、');
     $('#printSheet').innerHTML=`
-      <div class="ps-top"><span>附件二 ／ 參賽者填寫</span><span>奇美醫院 ／ 臨床技能中心</span></div>
+      <div class="ps-top"><span>附件二 ／ 參賽者填寫</span><span>奇美醫院 ／ 教學部</span></div>
       <h1>116 年度臨床創新教學競賽報名表</h1>
       ${id?`<p class="ps-id">報名編號：${esc(id)}</p>`:'<p class="ps-id ps-pre">預覽（尚未送出）</p>'}
       <table>
@@ -373,7 +373,7 @@
       <p class="ps-consent">本人及共同作者確認作品及教學影片之原創性與相關授權，並同意本院於保留作者署名之前提下，將作品及影片用於非營利院內教學及成果交流；如需對外公開、投稿或另行利用，依相關規範及授權辦理。</p>
       <p class="ps-sign">作者／共同作者：${names}　　線上確認簽名：${esc(d.signature)||'（送出時填寫）'}</p>
       <p>日期：民國 ${t.getFullYear()-1911} 年 ${t.getMonth()+1} 月 ${t.getDate()} 日</p>
-      <h2>初步審核結果（此欄由臨床技能中心填寫）</h2>
+      <h2>初步審核結果（此欄由教學部填寫）</h2>
       <table>
         <tr><th>受理日期</th><td>民國＿＿＿＿年＿＿＿＿月＿＿＿＿日</td></tr>
         <tr><th>初步審核結果</th><td>□ 同意受理，列入評審案件。<br>□ 待補件，補件項目：＿＿＿＿＿＿＿＿＿＿＿＿＿＿<br>□ 不同意受理，原因：＿＿＿＿＿＿＿＿＿＿＿＿＿＿</td></tr>
