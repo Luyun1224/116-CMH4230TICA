@@ -16,7 +16,9 @@
 │   ├── main.js       頁面互動：選單、倒數、海報放大、回到頁首、捲動動畫
 │   └── apply.js      線上報名：表單、預估上傳時間、上傳至雲端硬碟
 └── assets/
-    └── poster.webp   活動海報
+    ├── poster.webp   活動海報
+    ├── logo-edu.png        教學部標誌（頁首）
+    └── logo-edu-light.png  教學部標誌（頁尾，淺色）
 ```
 
 ## 設定
