@@ -657,6 +657,7 @@ textarea.other-in{max-width:none}
 .up-meta b{font-family:"Montserrat";color:var(--navy);font-size:16px}
 .up-speed{font-size:13px;color:var(--teal);margin-top:4px;min-height:1.4em}
 .up-mode{font-size:13px;color:#8A4A12;background:#FFF4E5;border-radius:10px;padding:8px 12px;margin-top:10px}
+.up-mode.ok{color:#2E6B4A;background:#EAF5EE}
 .fmeta .big-tip{display:inline-block;margin-top:4px;color:#8A4A12;background:#FFF4E5;border-radius:8px;padding:4px 10px;line-height:1.5}
 .up-list{list-style:none;display:grid;gap:10px;margin-top:18px}
 .up-list li{display:grid;grid-template-columns:1fr auto;gap:4px 12px;font-size:14px;align-items:center}
@@ -1459,7 +1460,7 @@ div.dl:hover{transform:none}
       <div class="bar"><span id="upBar"></span></div>
       <div class="up-meta"><b id="upPct">0%</b><span id="upBytes"></span></div>
       <div class="up-speed" id="upSpeed"></div>
-      <p class="up-mode" id="upMode" hidden>目前使用「備援傳輸」（由伺服器轉傳，速度較慢）。直接開啟電腦上的網頁檔案時會這樣；網頁放上正式網站後，會改為直接上傳到雲端硬碟。</p>
+      <p class="up-mode" id="upMode" hidden></p>
     </div>
     <ul class="up-list" id="upList"></ul>
     <div class="up-err" id="upErr" hidden>
@@ -1801,7 +1802,10 @@ div.dl:hover{transform:none}
     if(rate>0&&r<1){const left=(total-done)/rate, m=Math.floor(left/60), sec=Math.round(left%60);
       $('#upSpeed').textContent=`上傳速度 ${fmtSize(rate)}/秒・預估剩餘 ${m?m+' 分 ':''}${sec} 秒`}
     else if(r<1) $('#upSpeed').textContent='計算上傳速度中…'; else $('#upSpeed').textContent='';
-    $('#upMode').hidden=run.mode!=='relay'||DEMO;
+    const um=$('#upMode'); um.hidden=DEMO;
+    if(run.mode==='relay'){um.className='up-mode';um.textContent='傳輸方式：備援傳輸（經伺服器轉傳，速度較慢）'}
+    else if(run.directOK||run.directSeen){um.className='up-mode ok';um.textContent='傳輸方式：直接上傳至雲端硬碟（速度取決於您的網路上傳頻寬）'}
+    else um.hidden=true;
     items.forEach(([,f],i)=>{const li=upList.children[i];if(!li)return;const p=f.size?sent[i]/f.size:0;
       li.querySelector('.bar span').style.transform=`scaleX(${p})`;
       if(p>=1){li.classList.add('done');li.querySelector('.pc').textContent='完成 ✓'}else if(sent[i]>0)li.querySelector('.pc').textContent=Math.floor(p*100)+'%'});
@@ -1823,14 +1827,14 @@ div.dl:hover{transform:none}
     if(!j.ok) throw Object.assign(new Error(j.error||'報名伺服器發生錯誤'),{server:true});
     return j;
   }
-  const DIRECT_CHUNK=16*MB, RELAY_CHUNK=8*MB;   // 須為 256KB 的倍數；直傳用大區塊減少往返
+  const DIRECT_CHUNK=256*MB, RELAY_CHUNK=8*MB;   // 須為 256KB 的倍數；直傳用大區塊，幾乎一次傳完，速度最快
   function putChunk(url,blob,start,total,onBytes){
     return new Promise((res,rej)=>{
       const x=new XMLHttpRequest(); x.open('PUT',url);
       const end=start+blob.size-1;
       if(blob.size) x.setRequestHeader('Content-Range',`bytes ${start}-${end}/${total}`);
       else x.setRequestHeader('Content-Range',`bytes */${total}`);
-      x.upload.onprogress=e=>onBytes&&onBytes(start+e.loaded);
+      x.upload.onprogress=e=>{if(e.loaded>0&&run)run.directSeen=true;onBytes&&onBytes(start+e.loaded)};
       x.onload=()=>{
         if(x.status===308){const rg=x.getResponseHeader('Range');res({next:rg?+rg.split('-')[1]+1:(blob.size?end+1:0)})}
         else if(x.status===200||x.status===201){let id;try{id=JSON.parse(x.responseText).id}catch(e){}res({done:true,fileId:id})}
