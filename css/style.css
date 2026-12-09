@@ -227,9 +227,11 @@ section.block{padding:84px 0}
 .soon{font-size:13px;opacity:.75}
 
 /* FAQ */
-.faq{display:grid;gap:12px;max-width:900px}
+.faq{display:grid;grid-template-columns:1fr 1fr;gap:12px 20px;align-items:start}
+.faq-col{display:grid;gap:12px}
+@media (max-width:860px){.faq{grid-template-columns:1fr}}
 details{background:#fff;border:1px solid var(--line);border-radius:12px;padding:0 22px}
-summary{cursor:pointer;list-style:none;padding:18px 0;font-weight:700;font-size:17px;color:var(--navy);display:flex;justify-content:space-between;gap:12px}
+summary{cursor:pointer;list-style:none;padding:18px 0;font-weight:700;font-size:17px;color:var(--navy);display:flex;justify-content:space-between;align-items:center;gap:12px}
 summary::-webkit-details-marker{display:none}
 summary::after{content:"+";font-family:"Montserrat";font-weight:800;color:var(--orange);font-size:22px;line-height:1}
 details[open] summary::after{content:"–"}

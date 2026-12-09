@@ -109,7 +109,7 @@
         if(videoDur===undefined) meta+='・讀取片長中…';
         else if(videoDur===null) meta+='・無法讀取片長，請自行確認在 '+CONFIG.maxVideoMinutes+' 分鐘內';
         else meta+=videoDur>CONFIG.maxVideoMinutes*60?`・<span class="warn">片長 ${fmtDur(videoDur)}（超過上限）</span>`:`・<span class="okd">片長 ${fmtDur(videoDur)} ✓</span>`;
-        if(f.size>CONFIG.bigVideoMB*MB) meta+=`<br><span class="big-tip">檔案較大，上傳需要較久時間。建議先壓縮成 1080p 或 720p 的 MP4（例如免費軟體 HandBrake 的「Fast 1080p30」預設），通常可縮小到 ${CONFIG.bigVideoMB}MB 以內，畫質仍清楚。</span>`;
+        if(f.size>CONFIG.bigVideoMB*MB) meta+=`<br><span class="big-tip">檔案較大，上傳需要較久時間，建議先壓縮影片（例如轉成 1080p 或 720p 的 MP4）再上傳，畫質仍清楚。</span>`;
       }
       const li=document.createElement('li'); li.className='fitem';
       li.innerHTML=`${badge(extOf(f.name))}<div><div class="fname">${esc(f.name)}</div><div class="fmeta">${meta}</div></div><button type="button" class="fdel" aria-label="移除 ${esc(f.name)}">×</button>`;
